@@ -229,6 +229,30 @@ def test_use_develop_upgrade(tox_ini: Path, key: str) -> None:
 
 
 @pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        pytest.param("1", " true", id="one"),
+        pytest.param("yes", " true", id="yes"),
+        pytest.param("on", " true", id="on"),
+        pytest.param("0", " false", id="zero"),
+        pytest.param("No", " false", id="no"),
+        pytest.param("OFF", " false", id="off"),
+        pytest.param("{env:RECREATE:false}", " {env:RECREATE:false}", id="substitution-kept"),
+        pytest.param("\n  py39: true\n  py38: false", "\n    py39: true\n    py38: false", id="conditional-kept"),
+    ],
+)
+def test_test_env_boolean(value: str, expected: str) -> None:
+    result = format_tox_ini(f"[testenv]\nrecreate = {value}\n")
+    assert result == f"[tox]\nrequires =\n    tox>=4.2\n\n[testenv]\nrecreate ={expected}\n"
+
+
+@pytest.mark.parametrize("value", ["yes", "1", "on"])
+def test_use_develop_truthy_upgrade(value: str) -> None:
+    result = format_tox_ini(f"[testenv]\nusedevelop = {value}\n")
+    assert result == "[tox]\nrequires =\n    tox>=4.2\n\n[testenv]\npackage = editable\n"
+
+
+@pytest.mark.parametrize(
     ("key", "value"),
     [
         pytest.param("usedevelop", " {env:DEV:false}", id="usedevelop-substitution"),
