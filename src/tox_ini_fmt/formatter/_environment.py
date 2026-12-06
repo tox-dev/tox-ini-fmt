@@ -62,11 +62,16 @@ def format_test_env(parser: ConfigParser, name: str) -> None:
     }
 
     section = parser[name]
-    use_develop = next((section.pop(i) for i in ("usedevelop", "use_develop") if i in section), "false")
-    if "{" in use_develop or ":" in use_develop:  # a substitution or factor condition, only tox can resolve it
-        section["use_develop"] = use_develop
-    elif to_boolean(use_develop) == "true":
+    alias = section.pop("usedevelop", None)
+    fallback = alias if "use_develop" in section else None
+    # tox reads use_develop before its alias usedevelop, so that value wins
+    if (use_develop := to_boolean(section.pop("use_develop", alias) or "false")) == "true":
         section["package"] = "editable"
+    elif use_develop != "false":  # a substitution or factor condition, only tox can resolve it
+        section["use_develop"] = use_develop
+        if fallback is not None:
+            # tox falls back to usedevelop in an env none of the use_develop factors match
+            section["usedevelop"] = fallback
 
     upgrade = {
         "alwayscopy": "always_copy",
