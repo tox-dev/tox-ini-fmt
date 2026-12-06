@@ -64,6 +64,7 @@ def fix_and_reorder(
                 msg = f"upgrade alias {to} also present for {key}"
                 raise RuntimeError(msg)
             section[to] = section.pop(key)
+            _rename_references(parser, name, key, to)
     # normalize
     for key, fix in fix_cfg.items():
         if key in section:
@@ -72,6 +73,16 @@ def fix_and_reorder(
     new_section = {k: section.pop(k) for k in fix_cfg if k in section}
     new_section.update(sorted(section.items()))  # sort any remaining keys
     parser[name] = new_section
+
+
+def _rename_references(parser: ConfigParser, name: str, key: str, to: str) -> None:
+    # tox does not resolve the old name in a reference such as {[testenv]setenv} once the key is renamed
+    old, new = f"{{[{name}]{key}}}", f"{{[{name}]{to}}}"
+    for section_name in parser.sections():
+        section = parser[section_name]
+        for option, value in list(section.items()):
+            if old in value:
+                section[option] = value.replace(old, new)
 
 
 _RE_ITEM_REF: Final[re.Pattern[str]] = re.compile(

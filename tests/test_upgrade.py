@@ -12,3 +12,20 @@ def test_upgrade_tox_section(tox_ini: Path) -> None:
     tox_ini.write_text("[tox]\nenvlist =\n test", encoding="utf-8")
     outcome = format_tox_ini(tox_ini)
     assert outcome == "[tox]\nrequires =\n    tox>=4.2\nenv_list =\n    test\n"
+
+
+def test_upgrade_renames_references(tox_ini: Path) -> None:
+    tox_ini.write_text(
+        "[tox]\nenvlist = a\n[testenv]\nsetenv =\n A=1\npassenv = B\n"
+        "[testenv:a]\nsetenv =\n {[testenv]setenv}\n C=2\npassenv = {[testenv]passenv}\ndepends = {[tox]envlist}\n"
+        "[base]\nsetenv = {[testenv]setenv}\n",
+        encoding="utf-8",
+    )
+    outcome = format_tox_ini(tox_ini)
+    assert outcome == (
+        "[tox]\nrequires =\n    tox>=4.2\nenv_list =\n    a\n\n"
+        "[testenv]\npass_env =\n    B\nset_env =\n    A = 1\n\n"
+        "[testenv:a]\npass_env =\n    {[testenv]pass_env}\nset_env =\n    {[testenv]set_env}\n    C = 2\n"
+        "depends =\n    {[tox]env_list}\n\n"
+        "[base]\nsetenv = {[testenv]set_env}\n"
+    )
