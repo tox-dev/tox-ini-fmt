@@ -100,7 +100,7 @@ Order by:
 1. `setenv` - multi-line, one environment name-value to set per line in format of `key=value`, sorted by key+value
 1. `basepython`
 1. `skip_install` - `boolean` field
-1. `usedevelop` - `boolean` field
+1. `usedevelop` - `true` becomes `package = editable`; a substitution or factor-conditional value stays as `use_develop`
 1. `deps` - multi-line, order by package name (but keep dependencies with package names separate at end), normalize
    format to remove extra spaces
 1. `extras` - multi-line, one extra env per line

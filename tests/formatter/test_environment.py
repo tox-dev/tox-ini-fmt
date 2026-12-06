@@ -250,3 +250,32 @@ def test_test_env_boolean(value: str, expected: str) -> None:
 def test_use_develop_truthy_upgrade(value: str) -> None:
     result = format_tox_ini(f"[testenv]\nusedevelop = {value}\n")
     assert result == "[tox]\nrequires =\n    tox>=4.2\n\n[testenv]\npackage = editable\n"
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        pytest.param("usedevelop", " {env:DEV:false}", id="usedevelop-substitution"),
+        pytest.param("use_develop", " {env:DEV:true}", id="use-develop-substitution"),
+        pytest.param("usedevelop", "\n    py39: true\n    py38: false", id="factor-conditional"),
+    ],
+)
+def test_use_develop_resolved_by_tox_kept(key: str, value: str) -> None:
+    result = format_tox_ini(f"[testenv]\n{key} ={value}\n")
+    assert result == f"[tox]\nrequires =\n    tox>=4.2\n\n[testenv]\nuse_develop ={value}\n"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        pytest.param("false", "", id="false"),
+        pytest.param("true", "package = editable\n", id="true"),
+        pytest.param("{env:B}", "use_develop = {env:B}\nusedevelop = {env:A}\n", id="substitution"),
+        pytest.param(
+            "\n    py38: false", "use_develop =\n    py38: false\nusedevelop = {env:A}\n", id="factor-keeps-fallback"
+        ),
+    ],
+)
+def test_use_develop_wins_over_usedevelop(value: str, expected: str) -> None:
+    result = format_tox_ini(f"[testenv]\nusedevelop = {{env:A}}\nuse_develop = {value}\n")
+    assert result == f"[tox]\nrequires =\n    tox>=4.2\n\n[testenv]\n{expected}"
