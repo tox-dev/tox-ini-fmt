@@ -176,13 +176,16 @@ class _ToxMatch(TypedDict):
 # (``https://...``) from being mistaken for a factor marker, which would split it into ``https: //...``.
 _CONDITIONAL_MARKER: Final[re.Pattern[str]] = re.compile(
     r"""
-    (?P<envs>[a-zA-Z0-9, ]+)  # factor names
+    (?P<envs>[\w.{}!, -]+)  # factor names, joined by - (all) or , (any), with {} expansion and ! negation
     :
     (?!//)
     (?P<value>.*)
     """,
     re.VERBOSE,
 )
+
+# A comma outside braces separates factor groups; ``{a,b}`` is one group expanded by tox.
+_FACTOR_SEPARATOR: Final[re.Pattern[str]] = re.compile(r",(?![^{]*})")
 
 
 def to_py_dependencies(value: str) -> str:
@@ -233,7 +236,8 @@ def _group_lines(value: str, line_split: str | None) -> tuple[defaultdict[str, l
     for line in value.strip().splitlines():
         if match := _CONDITIONAL_MARKER.match(line):
             elements = match.groupdict()
-            groups[", ".join(sorted(i.strip() for i in elements["envs"].split(",")))].append(elements["value"].strip())
+            envs = sorted(i.strip() for i in _FACTOR_SEPARATOR.split(elements["envs"]))
+            groups[", ".join(envs)].append(elements["value"].strip())
         else:
             for part in re.split(line_split, line.strip()) if line_split else [line.strip()]:
                 if part:  # remove empty lines

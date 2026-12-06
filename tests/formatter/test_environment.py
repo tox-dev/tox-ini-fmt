@@ -94,6 +94,10 @@ def test_format_test_env(tox_ini: Path) -> None:
             "\na\nb\na: b\nb: c\na, b: g\na, b: h",
             id="conditional-factors",
         ),
+        pytest.param("\n a\n alldeps-macos: osx", "\na\nalldeps-macos: osx", id="conditional-factors-joined"),
+        pytest.param("\n a\n py{38,39}-db: b", "\na\npy{38,39}-db: b", id="conditional-factors-braces"),
+        pytest.param("\n a\n !py38: b", "\na\n!py38: b", id="conditional-factors-negated"),
+        pytest.param("\n x-{b,a},c: d\n py3.12: e", "\npy3.12: e\nc, x-{b,a}: d", id="conditional-factors-mixed"),
     ],
 )
 def test_extras(arg: str, output: str) -> None:
