@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 
 <!-- towncrier release notes start -->
 
+<a name="release-1-10-4"></a>
+
+## 1.10.4 (2026-12-06)
+
+<a name="release-1-10-4-fixed"></a>
+
+### Fixed
+
+- Keep `usedevelop` set to a substitution or factor-conditional value, such as `{env:DEV:false}`, as `use_develop`
+  instead of dropping it. When a section sets both, `use_develop` wins as it does in tox, and `usedevelop` stays beside
+  a `use_develop` that only tox can resolve, as the fallback for envs its factors do not cover
+  ([#435](https://github.com/tox-dev/tox-ini-fmt/pull/435)) by [@vinilpolepalli](https://github.com/vinilpolepalli) and
+  [@gaborbernat](https://github.com/gaborbernat).
+- Keep the meaning of boolean settings: `1`, `yes` and `on` now format to `true`, `0`, `no` and `off` to `false`, and
+  substitutions or factor-conditional values are left as written instead of being replaced with `false`
+  ([#434](https://github.com/tox-dev/tox-ini-fmt/pull/434)) by [@vinilpolepalli](https://github.com/vinilpolepalli).
+
+<a name="release-1-10-4-performance"></a>
+
+### Performance
+
+- Reduce CLI startup time on Python 3.15 by deferring imports until needed
+  ([#424](https://github.com/tox-dev/tox-ini-fmt/pull/424)) by [@gaborbernat](https://github.com/gaborbernat).
+
 <a name="release-1-10-3"></a>
 
 ## 1.10.3 (2026-11-18)
