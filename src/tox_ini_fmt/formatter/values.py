@@ -22,14 +22,24 @@ if TYPE_CHECKING:
     from configparser import ConfigParser
 
 
+_TRUE_VALUES: Final[frozenset[str]] = frozenset({"1", "on", "true", "yes"})
+_FALSE_VALUES: Final[frozenset[str]] = frozenset({"", "0", "false", "no", "off"})
+
+
 def to_boolean(payload: str) -> str:
     """
     Convert value to boolean.
 
     :param payload: the raw value
-    :returns: converted value
+    :returns: ``true`` or ``false`` for a value tox reads as a boolean, otherwise the value unchanged
     """
-    return "true" if payload.lower() == "true" else "false"
+    value = payload.strip().lower()
+    if value in _TRUE_VALUES:
+        return "true"
+    if value in _FALSE_VALUES:
+        return "false"
+    # Substitutions, factor conditions and anything else tox resolves later are kept as written.
+    return payload
 
 
 def fix_and_reorder(
