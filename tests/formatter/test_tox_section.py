@@ -93,6 +93,13 @@ def test_tox_section_order(tox_ini: Path) -> None:
         pytest.param("False", "false", id="false-title"),
         pytest.param("TRUE", "true", id="true-upper"),
         pytest.param("FALSE", "false", id="false-upper"),
+        pytest.param("1", "true", id="one"),
+        pytest.param("yes", "true", id="yes"),
+        pytest.param("On", "true", id="on"),
+        pytest.param("0", "false", id="zero"),
+        pytest.param("no", "false", id="no"),
+        pytest.param("off", "false", id="off"),
+        pytest.param("{env:SKIP:true}", "{env:SKIP:true}", id="substitution-kept"),
     ],
 )
 def test_tox_fmt_boolean(tox_ini: Path, key: str, value: str, result: str) -> None:

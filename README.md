@@ -65,7 +65,7 @@ options:
 
 ### General
 
-- `boolean` fields are normalized to `true` or `false`
+- `boolean` fields are normalized to `true` or `false` (substitutions and factor-conditional values are kept as written)
 - all fields are stripped of white space on both end
 - values that contain a list are split one value per line (PR/merge friendly)
 - indent multi-line values by four spaces, and start on new line
