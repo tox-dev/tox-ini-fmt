@@ -226,3 +226,16 @@ def test_use_develop_upgrade(tox_ini: Path, key: str) -> None:
     """
     result = dedent(expected)
     assert outcome == result
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        pytest.param("usedevelop", " {env:DEV:false}", id="usedevelop-substitution"),
+        pytest.param("use_develop", " {env:DEV:true}", id="use-develop-substitution"),
+        pytest.param("usedevelop", "\n    py39: true\n    py38: false", id="factor-conditional"),
+    ],
+)
+def test_use_develop_resolved_by_tox_kept(key: str, value: str) -> None:
+    result = format_tox_ini(f"[testenv]\n{key} ={value}\n")
+    assert result == f"[tox]\nrequires =\n    tox>=4.2\n\n[testenv]\nuse_develop ={value}\n"

@@ -31,6 +31,7 @@ def format_test_env(parser: ConfigParser, name: str) -> None:
         "always_copy": to_boolean,
         "download": to_boolean,
         "package": str,
+        "use_develop": str,
         "package_env": str,
         "wheel_build_env": str,
         "package_tox_env_type": str,
@@ -61,8 +62,11 @@ def format_test_env(parser: ConfigParser, name: str) -> None:
     }
 
     section = parser[name]
-    if to_boolean(next((section.pop(i) for i in ("usedevelop", "use_develop") if i in section), "false")) == "true":
-        parser[name]["package"] = "editable"
+    use_develop = next((section.pop(i) for i in ("usedevelop", "use_develop") if i in section), "false")
+    if "{" in use_develop or ":" in use_develop:  # a substitution or factor condition, only tox can resolve it
+        section["use_develop"] = use_develop
+    elif to_boolean(use_develop) == "true":
+        section["package"] = "editable"
 
     upgrade = {
         "alwayscopy": "always_copy",
