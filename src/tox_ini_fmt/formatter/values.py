@@ -172,13 +172,13 @@ class _ToxMatch(TypedDict):
     minor: int
 
 
-# A factor-conditional prefix such as ``py311: pytest``. The ``(?!//)`` guard keeps a URL scheme
-# (``https://...``) from being mistaken for a factor marker, which would split it into ``https: //...``.
+# A factor-conditional prefix such as ``py311: pytest``. tox reads a colon as the marker only before whitespace or the
+# line end, so a URL (``https://...``) or a substitution (``{env:EXTRA}``) stays one value.
 _CONDITIONAL_MARKER: Final[re.Pattern[str]] = re.compile(
     r"""
-    (?P<envs>[\w.{}!, -]+)  # factor names, joined by - (all) or , (any), with {} expansion and ! negation
+    (?P<envs>[\w.{}!*?\[\], -]+)  # factors joined by - (all) or , (any), with {} expansion, ! negation and globs
     :
-    (?!//)
+    (?=\s|$)
     (?P<value>.*)
     """,
     re.VERBOSE,
@@ -224,7 +224,7 @@ def collect_multi_line(
     result = list(
         itertools.chain.from_iterable(
             (f"{k}: {d}" if k else d for d in sorted(v, key=sort_key))
-            for k, v in sorted(normalized_group.items(), key=lambda i: (len(i[0].split(", ")), i[0]))
+            for k, v in sorted(normalized_group.items(), key=lambda i: (len(_FACTOR_SEPARATOR.split(i[0])), i[0]))
         ),
     )
     return result, substitute
