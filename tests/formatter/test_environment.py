@@ -5,10 +5,12 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tox_ini_fmt.formatter import format_tox_ini
+from tox_ini_fmt.formatter import _environment, format_tox_ini  # ruff:ignore[import-private-name] # spied to bound the work
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from pytest_mock import MockerFixture
 
 
 def test_no_tox_section(tox_ini: Path) -> None:
@@ -279,3 +281,539 @@ def test_use_develop_resolved_by_tox_kept(key: str, value: str) -> None:
 def test_use_develop_wins_over_usedevelop(value: str, expected: str) -> None:
     result = format_tox_ini(f"[testenv]\nusedevelop = {{env:A}}\nuse_develop = {value}\n")
     assert result == f"[tox]\nrequires =\n    tox>=4.2\n\n[testenv]\n{expected}"
+
+
+@pytest.mark.parametrize(
+    ("base", "env", "expected"),
+    [
+        pytest.param(
+            "usedevelop = true",
+            "usedevelop = false",
+            dedent(
+                """\
+                [testenv]
+                use_develop = true
+
+                [testenv:a]
+                use_develop = false
+                """
+            ),
+            id="env-false-over-true",
+        ),
+        pytest.param(
+            "use_develop = {env:DEV:true}",
+            "usedevelop = false",
+            dedent(
+                """\
+                [testenv]
+                use_develop = {env:DEV:true}
+
+                [testenv:a]
+                use_develop = false
+                """
+            ),
+            id="env-false-over-substitution",
+        ),
+        pytest.param(
+            "usedevelop = true",
+            "package = wheel",
+            dedent(
+                """\
+                [testenv]
+                use_develop = true
+
+                [testenv:a]
+                package = wheel
+                """
+            ),
+            id="env-package-under-true",
+        ),
+        pytest.param(
+            "usedevelop = true",
+            "deps = x",
+            dedent(
+                """\
+                [testenv]
+                package = editable
+
+                [testenv:a]
+                deps =
+                    x
+                """
+            ),
+            id="true-not-overridden",
+        ),
+        pytest.param(
+            "usedevelop = false",
+            "usedevelop = false",
+            dedent(
+                """\
+                [testenv]
+
+                [testenv:a]
+                """
+            ),
+            id="false-everywhere",
+        ),
+    ],
+)
+def test_use_develop_keeps_what_an_env_inherits(base: str, env: str, expected: str) -> None:
+    result = format_tox_ini(f"[testenv]\n{base}\n[testenv:a]\n{env}\n")
+    assert result == f"[tox]\nrequires =\n    tox>=4.2\n\n{expected}"
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        pytest.param(
+            dedent(
+                """\
+                [testenv:a]
+                usedevelop = true
+                [testenv:b]
+                base = a
+                usedevelop = false
+                """
+            ),
+            dedent(
+                """\
+                [testenv:a]
+                use_develop = true
+
+                [testenv:b]
+                use_develop = false
+                base = a
+                """
+            ),
+            id="env-false-over-an-env-base",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:a]
+                usedevelop = true
+                [testenv:b]
+                base = testenv:a
+                package = wheel
+                """
+            ),
+            dedent(
+                """\
+                [testenv:a]
+                use_develop = true
+
+                [testenv:b]
+                package = wheel
+                base = testenv:a
+                """
+            ),
+            id="env-package-under-an-env-base",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:a]
+                usedevelop = false
+                [testenv]
+                usedevelop = true
+                use_develop = false
+                """
+            ),
+            dedent(
+                """\
+                [testenv]
+
+                [testenv:a]
+                """
+            ),
+            id="base-use-develop-wins-over-its-alias",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:e]
+                usedevelop = false
+                [testenv:n]
+                usedevelop = true
+                [testenv:h]
+                base = testenv:e, testenv:n
+                """
+            ),
+            dedent(
+                """\
+                [testenv:e]
+                use_develop = false
+
+                [testenv:n]
+                use_develop = true
+
+                [testenv:h]
+                base = testenv:e, testenv:n
+                """
+            ),
+            id="false-read-before-a-base-that-develops",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv]
+                usedevelop = false
+                [testenv:n]
+                usedevelop = true
+                [testenv:h]
+                base = testenv, testenv:n
+                """
+            ),
+            dedent(
+                """\
+                [testenv]
+                use_develop = false
+
+                [testenv:n]
+                use_develop = true
+
+                [testenv:h]
+                base = testenv, testenv:n
+                """
+            ),
+            id="testenv-false-read-first",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [vars]
+                b = testenv:x
+                [testenv:x]
+                usedevelop = true
+                [testenv:a]
+                base = {[vars]b}
+                usedevelop = false
+                """
+            ),
+            dedent(
+                """\
+                [testenv:x]
+                use_develop = true
+
+                [testenv:a]
+                use_develop = false
+                base = {[vars]b}
+
+                [vars]
+                b = testenv:x
+                """
+            ),
+            id="base-only-tox-expands",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:py{310,311}]
+                usedevelop = true
+                [testenv:a]
+                base = py310
+                package = wheel
+                """
+            ),
+            dedent(
+                """\
+                [testenv:py{310,311}]
+                use_develop = true
+
+                [testenv:a]
+                package = wheel
+                base = py310
+                """
+            ),
+            id="base-names-an-env-of-a-generative-section",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:dev-{a,b}]
+                usedevelop = true
+                [testenv:c]
+                base = testenv:dev-a
+                usedevelop = false
+                """
+            ),
+            dedent(
+                """\
+                [testenv:dev-{a,b}]
+                use_develop = true
+
+                [testenv:c]
+                use_develop = false
+                base = testenv:dev-a
+                """
+            ),
+            id="base-names-a-generative-env-with-its-prefix",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:py3{12-10}]
+                usedevelop = true
+                [testenv:a]
+                base = py311
+                package = wheel
+                """
+            ),
+            dedent(
+                """\
+                [testenv:py3{12-10}]
+                use_develop = true
+
+                [testenv:a]
+                package = wheel
+                base = py311
+                """
+            ),
+            id="base-names-an-env-of-a-range",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:py3{12-}]
+                usedevelop = true
+                [testenv:a]
+                base = py313
+                package = wheel
+                """
+            ),
+            dedent(
+                """\
+                [testenv:py3{12-}]
+                use_develop = true
+
+                [testenv:a]
+                package = wheel
+                base = py313
+                """
+            ),
+            id="open-range-only-tox-expands",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:x]
+                usedevelop = true
+                [testenv:{!a,b}]
+                base = x
+                package = wheel
+                """
+            ),
+            dedent(
+                """\
+                [testenv:x]
+                use_develop = true
+
+                [testenv:{!a,b}]
+                package = wheel
+                base = x
+                """
+            ),
+            id="negated-section-name",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:x]
+                usedevelop = true
+                [testenv:py310]
+                base = py310: x
+                package = wheel
+                """
+            ),
+            dedent(
+                """\
+                [testenv:x]
+                use_develop = true
+
+                [testenv:py310]
+                package = wheel
+                base = py310: x
+                """
+            ),
+            id="factor-conditional-base",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [other:x]
+                usedevelop = true
+                [testenv:a]
+                base = other:x
+                usedevelop = false
+                """
+            ),
+            dedent(
+                """\
+                [testenv:a]
+                use_develop = false
+                base = other:x
+
+                [other:x]
+                usedevelop = true
+                """
+            ),
+            id="base-names-a-section-of-another-kind",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:a]
+                usedevelop = true
+                [testenv:b]
+                base = a  # share a
+                usedevelop = false
+                """
+            ),
+            dedent(
+                """\
+                [testenv:a]
+                use_develop = true
+
+                [testenv:b]
+                use_develop = false
+                base = a  # share a
+                """
+            ),
+            id="base-with-a-comment",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:ab]
+                usedevelop = true
+                [testenv:c]
+                base = a\\
+                  b
+                usedevelop = false
+                """
+            ),
+            dedent(
+                """\
+                [testenv:ab]
+                use_develop = true
+
+                [testenv:c]
+                use_develop = false
+                base = a\\
+                    b
+                """
+            ),
+            id="base-continued-on-the-next-line",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv]
+                use_develop = {env:DEV:sometimes}
+                [testenv:a]
+                usedevelop = true
+                """
+            ),
+            dedent(
+                """\
+                [testenv]
+                use_develop = {env:DEV:sometimes}
+
+                [testenv:a]
+                use_develop = true
+                """
+            ),
+            id="true-before-a-value-tox-cannot-read-as-boolean",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:a]
+                usedevelop = true
+                [testenv:c]
+                base =
+                    a, b
+                usedevelop = false
+                """
+            ),
+            dedent(
+                """\
+                [testenv:a]
+                use_develop = true
+
+                [testenv:c]
+                use_develop = false
+                base =
+                    a, b
+                """
+            ),
+            id="base-on-its-own-line-split-by-commas",
+        ),
+        pytest.param(
+            dedent(
+                """\
+                [testenv:py3{10}]
+                base = x
+                usedevelop = false
+                [testenv:x]
+                usedevelop = true
+                [testenv:py310]
+                deps = y
+                """
+            ),
+            dedent(
+                """\
+                [testenv:py3{10}]
+                use_develop = false
+                base = x
+
+                [testenv:x]
+                use_develop = true
+
+                [testenv:py310]
+                deps =
+                    y
+                """
+            ),
+            id="env-declared-by-two-sections",
+        ),
+    ],
+)
+def test_use_develop_follows_the_base_setting(source: str, expected: str) -> None:
+    assert format_tox_ini(source) == f"[tox]\nrequires =\n    tox>=4.2\n\n{expected}"
+
+
+@pytest.mark.parametrize(
+    "reference",
+    [
+        pytest.param("{[testenv:x]usedevelop}", id="section-alias"),
+        pytest.param("{[testenv:z]use_develop:false}", id="setting-with-default"),
+        pytest.param("{[testenv:z]package}", id="package"),
+        pytest.param("{use_develop}", id="own-setting"),
+        pytest.param("{[testenv:x]UseDevelop:false}", id="key-in-another-case"),
+    ],
+)
+def test_use_develop_stays_while_a_value_references_it(reference: str) -> None:
+    source = f"[testenv:x]\nusedevelop = true\n[testenv:y]\ndescription = {reference}\n"
+    expected = f"[testenv:x]\nusedevelop = true\n\n[testenv:y]\ndescription = {reference}\n"
+    assert format_tox_ini(source) == f"[tox]\nrequires =\n    tox>=4.2\n\n{expected}"
+
+
+@pytest.mark.parametrize(
+    ("use_develop", "calls"),
+    [
+        pytest.param(
+            dedent(
+                """
+                usedevelop = true"""
+            ),
+            1,
+            id="once-per-file",
+        ),
+        pytest.param("", 0, id="never-without-usedevelop"),
+    ],
+)
+def test_use_develop_reads_the_sections_once(mocker: MockerFixture, use_develop: str, calls: int) -> None:
+    spy = mocker.spy(_environment, "_lookup_chains")
+    format_tox_ini("".join(f"[testenv:e{at}]\nbase = e{at - 1}{use_develop}\n" for at in range(50)))
+    assert spy.call_count == calls
