@@ -172,8 +172,7 @@ class _ToxMatch(TypedDict):
     minor: int
 
 
-# A factor-conditional prefix such as ``py311: pytest``. tox reads a colon as the marker only before whitespace or the
-# line end, so a URL (``https://...``) or a substitution (``{env:EXTRA}``) stays one value.
+# tox reads a colon as a factor condition only before whitespace or the line end, so ``{env:EXTRA}`` stays one value.
 _CONDITIONAL_MARKER: Final[re.Pattern[str]] = re.compile(
     r"""
     (?P<envs>[\w.{}!*?\[\], -]+)  # factors joined by - (all) or , (any), with {} expansion, ! negation and globs
