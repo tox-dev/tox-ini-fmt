@@ -76,8 +76,7 @@ def fix_and_reorder(
 
 
 def _rename_references(parser: ConfigParser, name: str, key: str, to: str) -> None:
-    # tox does not resolve the old name in a reference such as {[testenv]setenv} once the key is renamed; it reads
-    # the key ignoring case, takes a default after a colon, and leaves an escaped brace as text
+    # tox can't resolve {[testenv]setenv} once the key is renamed; match references the way tox reads them
     old = re.compile(rf"(?<!\\)((?:\\\\)*)\{{\[{re.escape(name)}\](?i:{re.escape(key)})(?=[:}}])")
     new = f"{{[{name}]{to}"
     for section_name in parser.sections():
