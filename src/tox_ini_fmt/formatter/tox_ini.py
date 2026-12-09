@@ -18,7 +18,7 @@ from pathlib import Path
 
 from tox_ini_fmt.cli import ToxIniFmtNamespace
 
-from ._environment import format_test_env
+from ._environment import fold_use_develop, format_test_env
 from .section_order import order_sections
 from .tox_section import format_tox_section
 
@@ -37,6 +37,7 @@ def format_tox_ini(tox_ini: str | Path, opts: ToxIniFmtNamespace | None = None) 
     parser.read_string(tox_ini.read_text(encoding="utf-8") if isinstance(tox_ini, Path) else tox_ini)
 
     format_tox_section(parser, opts.pin_toxenvs)
+    fold_use_develop(parser)
     for section_name in parser.sections():
         if section_name == "testenv" or section_name.startswith("testenv:"):
             format_test_env(parser, section_name)
