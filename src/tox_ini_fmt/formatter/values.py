@@ -172,17 +172,19 @@ class _ToxMatch(TypedDict):
     minor: int
 
 
-# A factor-conditional prefix such as ``py311: pytest``. The ``(?!//)`` guard keeps a URL scheme
-# (``https://...``) from being mistaken for a factor marker, which would split it into ``https: //...``.
+# tox reads a colon as a factor condition only before whitespace or the line end, so ``{env:EXTRA}`` stays one value.
 _CONDITIONAL_MARKER: Final[re.Pattern[str]] = re.compile(
     r"""
-    (?P<envs>[a-zA-Z0-9, ]+)  # factor names
+    (?P<envs>[\w.{}!*?\[\], -]+)  # factors joined by - (all) or , (any), with {} expansion, ! negation and globs
     :
-    (?!//)
+    (?=\s|$)
     (?P<value>.*)
     """,
     re.VERBOSE,
 )
+
+# A comma outside braces separates factor groups; ``{a,b}`` is one group expanded by tox.
+_FACTOR_SEPARATOR: Final[re.Pattern[str]] = re.compile(r",(?![^{]*})")
 
 
 def to_py_dependencies(value: str) -> str:
@@ -221,7 +223,7 @@ def collect_multi_line(
     result = list(
         itertools.chain.from_iterable(
             (f"{k}: {d}" if k else d for d in sorted(v, key=sort_key))
-            for k, v in sorted(normalized_group.items(), key=lambda i: (len(i[0].split(", ")), i[0]))
+            for k, v in sorted(normalized_group.items(), key=lambda i: (len(_FACTOR_SEPARATOR.split(i[0])), i[0]))
         ),
     )
     return result, substitute
@@ -233,7 +235,8 @@ def _group_lines(value: str, line_split: str | None) -> tuple[defaultdict[str, l
     for line in value.strip().splitlines():
         if match := _CONDITIONAL_MARKER.match(line):
             elements = match.groupdict()
-            groups[", ".join(sorted(i.strip() for i in elements["envs"].split(",")))].append(elements["value"].strip())
+            envs = sorted(i.strip() for i in _FACTOR_SEPARATOR.split(elements["envs"]))
+            groups[", ".join(envs)].append(elements["value"].strip())
         else:
             for part in re.split(line_split, line.strip()) if line_split else [line.strip()]:
                 if part:  # remove empty lines
