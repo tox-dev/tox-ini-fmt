@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 <!-- towncrier release notes start -->
 
+<a name="release-1-10-5"></a>
+
+## 1.10.5 (2026-12-09)
+
+<a name="release-1-10-5-fixed"></a>
+
+### Fixed
+
+- Keep `usedevelop` where folding it into `package` would change what an env builds, for example an env that inherits
+  `usedevelop = true` and sets `package = sdist` ([#438](https://github.com/tox-dev/tox-ini-fmt/pull/438)) by
+  [@gaborbernat](https://github.com/gaborbernat).
+- Keep factor conditions that use `-`, `{a,b}`, `!` or globs, such as `py312-macos: osx`, instead of splitting them into
+  a bare condition and an unconditional value ([#436](https://github.com/tox-dev/tox-ini-fmt/pull/436)) by
+  [@vinilpolepalli](https://github.com/vinilpolepalli) and [@gaborbernat](https://github.com/gaborbernat).
+
 <a name="release-1-10-4"></a>
 
 ## 1.10.4 (2026-12-06)
