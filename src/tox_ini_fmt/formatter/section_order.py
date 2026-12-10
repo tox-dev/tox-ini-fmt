@@ -51,9 +51,6 @@ def _load_and_order_env_list(parser: ConfigParser, pin_toxenvs: list[str]) -> li
     return result
 
 
-_BRACE_GROUP: Final[re.Pattern[str]] = re.compile(r"\{([^{}]*)\}")
-
-
 def _explode_env_list(env_list: str) -> list[str]:
     result: list[str] = []
     for raw_entry in env_list.split("\n"):
@@ -74,6 +71,9 @@ def _expand_brace_groups(entry: str) -> list[str]:
         for option in group.group(1).split(",")
         for expanded_after in _expand_brace_groups(after)
     ]
+
+
+_BRACE_GROUP: Final[re.Pattern[str]] = re.compile(r"\{([^{}]*)\}")
 
 
 __all__ = [
