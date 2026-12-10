@@ -8,7 +8,8 @@ __lazy_modules__ = [
 ]
 
 import itertools
-from typing import TYPE_CHECKING
+import re
+from typing import TYPE_CHECKING, Final
 
 from .values import order_env_list
 
@@ -50,16 +51,29 @@ def _load_and_order_env_list(parser: ConfigParser, pin_toxenvs: list[str]) -> li
     return result
 
 
+_BRACE_GROUP: Final[re.Pattern[str]] = re.compile(r"\{([^{}]*)\}")
+
+
 def _explode_env_list(env_list: str) -> list[str]:
     result: list[str] = []
     for raw_entry in env_list.split("\n"):
-        if entry := raw_entry.strip():
-            parts = []
-            for part in entry.split("-"):
-                sub_part = part[1:-1] if part[0] == "{" and part[-1] == "}" else part
-                parts.append([i.strip() for i in sub_part.split(",")])
-            result.extend("-".join(i).strip("-") for i in itertools.product(*parts))
+        for entry in _expand_brace_groups(raw_entry.strip()):
+            if entry:
+                parts = [[i.strip() for i in part.split(",")] for part in entry.split("-")]
+                result.extend("-".join(i).strip("-") for i in itertools.product(*parts))
     return result
+
+
+def _expand_brace_groups(entry: str) -> list[str]:
+    # a generator can follow a prefix, such as ``py3{10,11}``, so expand every group before splitting the env name
+    if (group := _BRACE_GROUP.search(entry)) is None:
+        return [entry]
+    before, after = entry[: group.start()], entry[group.end() :]
+    return [
+        f"{before}{option.strip()}{expanded_after}"
+        for option in group.group(1).split(",")
+        for expanded_after in _expand_brace_groups(after)
+    ]
 
 
 __all__ = [

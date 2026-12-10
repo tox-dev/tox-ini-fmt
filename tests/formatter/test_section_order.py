@@ -29,6 +29,17 @@ def test_section_order_expands_brace_env_list() -> None:
     )
 
 
+def test_section_order_expands_prefixed_brace_env_list() -> None:
+    result = format_tox_ini(
+        "[tox]\nenv_list = py3{10,11}\n[testenv:py310]\na = 1\n[testenv:py311]\na = 2\n",
+    )
+    assert result == (
+        "[tox]\nrequires =\n    tox>=4.2\nenv_list =\n    py3{11, 10}\n\n"
+        "[testenv:py311]\na = 2\n\n"
+        "[testenv:py310]\na = 1\n"
+    )
+
+
 def test_section_order(tox_ini: Path) -> None:
     tox_ini.write_text(
         dedent(
