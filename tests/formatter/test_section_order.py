@@ -29,6 +29,87 @@ def test_section_order_expands_brace_env_list() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    "lint_section",
+    [
+        pytest.param("[testenv:lint]\n", id="unique"),
+        pytest.param("[testenv:{lint,lint}]\n", id="repeat-within-section"),
+    ],
+)
+def test_section_order_expands_prefixed_brace_env_list(lint_section: str) -> None:
+    result = format_tox_ini(
+        dedent("""
+            [tox]
+            env_list = py3{10,11}
+            [testenv:py310]
+            a = 1
+            [testenv:py311]
+            a = 2
+            """).lstrip()
+        + lint_section,
+    )
+    expected = dedent("""
+        [tox]
+        requires =
+            tox>=4.2
+        env_list =
+            py3{11, 10}
+
+        [testenv:py311]
+        a = 2
+
+        [testenv:py310]
+        a = 1
+        """).lstrip()
+    assert result == f"{expected}\n{lint_section}"
+
+
+def test_section_order_expands_prefixed_brace_range() -> None:
+    result = format_tox_ini(
+        dedent("""
+            [tox]
+            env_list = py3{10-12}
+            [testenv:py310-12]
+            [testenv:py310]
+            [testenv:py312]
+            """).lstrip(),
+    )
+    assert [line for line in result.splitlines() if line.startswith("[testenv:")] == [
+        "[testenv:py312]",
+        "[testenv:py310]",
+        "[testenv:py310-12]",
+    ]
+
+
+def test_section_order_expands_many_brace_groups() -> None:
+    generator = "-".join(["{factor}"] * 1100 + ["py311"])
+    env_name = generator.replace("{", "").replace("}", "")
+    result = format_tox_ini(
+        f"[tox]\nenv_list = {generator}, lint\n[testenv:lint]\n[testenv:{env_name}]\n",
+    )
+    assert [line for line in result.splitlines() if line.startswith("[testenv:")] == [
+        f"[testenv:{env_name}]",
+        "[testenv:lint]",
+    ]
+
+
+def test_section_order_preserves_first_matching_section() -> None:
+    result = format_tox_ini(
+        dedent("""
+            [tox]
+            env_list = py3{10,11}
+            [testenv:py3{10,11}]
+            description = common
+            [testenv:py311]
+            description = override
+            """).lstrip(),
+    )
+    assert [line for line in result.splitlines() if line.startswith("[testenv:")] == [
+        "[testenv:py3{10,11}]",
+        "[testenv:py311]",
+    ]
+
+
 def test_section_order(tox_ini: Path) -> None:
     tox_ini.write_text(
         dedent(

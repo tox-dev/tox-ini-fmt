@@ -78,7 +78,8 @@ Applies the following section order:
 1. `tox`
 1. `testenv`
 1. `testenv:*` - `py`/`pypy` envs are ordered in decreasing order by python version, then apply the order defined within
-   `envlist` part of `tox` section, you can pin tox elements to the start by using the `-p` flag
+   `envlist` part of the `tox` section, including brace generators such as `py3{10,11}`. Use `-p` to pin environments
+   first. If the formatter cannot verify that each environment matches only one section, it keeps their original order.
 1. any other section defined within the file
 
 ### `tox` section
