@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 __lazy_modules__ = [
-    "itertools",
+    f"{__spec__.parent}._environment",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
     f"{__spec__.parent}.values",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
 ]
 
-import itertools
-import re
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING
 
+from ._environment import env_names, env_sections
 from .values import order_env_list
 
 if TYPE_CHECKING:
@@ -24,10 +23,10 @@ def order_sections(parser: ConfigParser, pin_toxenvs: list[str]) -> None:
     :param parser: the INI parsers
     :param pin_toxenvs: envs to pin
     """
-    # Start with tox, then testenv. The testenv elements follow the order within envlist. Then all other testenv
-    # elements and end it with any other sections present in the file (e.g. pytest/mypy configuration).
+    env_order = _load_and_order_env_list(parser, pin_toxenvs)
     order = ["tox", "testenv"]
-    order.extend(f"testenv:{env}" for env in _load_and_order_env_list(parser, pin_toxenvs))
+    if env_sections(parser) is not None:
+        order.extend(f"testenv:{env}" for env in env_order)
     order.extend(s for s in parser.sections() if s not in order and s.startswith("testenv:"))
     order.extend(s for s in parser.sections() if s not in order and not s.startswith("testenv:"))
     sections: dict[str, dict[str, str]] = {}
@@ -53,27 +52,9 @@ def _load_and_order_env_list(parser: ConfigParser, pin_toxenvs: list[str]) -> li
 
 def _explode_env_list(env_list: str) -> list[str]:
     result: list[str] = []
-    for raw_entry in env_list.split("\n"):
-        for entry in _expand_brace_groups(raw_entry.strip()):
-            if entry:
-                parts = [[i.strip() for i in part.split(",")] for part in entry.split("-")]
-                result.extend("-".join(i).strip("-") for i in itertools.product(*parts))
+    for entry in env_list.splitlines():
+        result.extend(name.strip("-") for name in env_names(entry) or ())
     return result
-
-
-def _expand_brace_groups(entry: str) -> list[str]:
-    # a generator can follow a prefix, such as ``py3{10,11}``, so expand every group before splitting the env name
-    if (group := _BRACE_GROUP.search(entry)) is None:
-        return [entry]
-    before, after = entry[: group.start()], entry[group.end() :]
-    return [
-        f"{before}{option.strip()}{expanded_after}"
-        for option in group.group(1).split(",")
-        for expanded_after in _expand_brace_groups(after)
-    ]
-
-
-_BRACE_GROUP: Final[re.Pattern[str]] = re.compile(r"\{([^{}]*)\}")
 
 
 __all__ = [

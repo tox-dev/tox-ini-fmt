@@ -162,7 +162,7 @@ def _use_develop(section: SectionProxy) -> str:
 def _lookup_chains(parser: ConfigParser) -> list[list[str]] | None:
     # tox reads an env's section, then each section its base names, in order and one level deep; an env without a
     # section, or a base setting, reads [testenv]
-    if (envs := _env_sections(parser)) is None:
+    if (envs := env_sections(parser)) is None:
         return None
     chains = [["testenv"]] if parser.has_section("testenv") else []
     for own in dict.fromkeys(envs.values()):
@@ -176,20 +176,19 @@ def _lookup_chains(parser: ConfigParser) -> list[list[str]] | None:
     return chains
 
 
-def _env_sections(parser: ConfigParser) -> dict[str, str] | None:
+def env_sections(parser: ConfigParser) -> dict[str, str] | None:
     # the section declaring each env name, which a generative section does through its factors
     envs: dict[str, str] = {}
     for section in filter(lambda key: key.startswith("testenv:"), parser.sections()):
-        if (names := _env_names(section.removeprefix("testenv:"))) is None:
+        if (names := env_names(section.removeprefix("testenv:"))) is None:
             return None
         for env in names:
-            if env in envs:
+            if envs.setdefault(env, section) != section:
                 return None  # tox takes the first in file order, which reordering the sections changes
-            envs[env] = section
     return envs
 
 
-def _env_names(name: str) -> list[str] | None:
+def env_names(name: str) -> list[str] | None:
     # an open range ends at the newest Python the running tox knows, and a negation names no env of its own
     if "!" in name or _OPEN_RANGE.search(name):
         return None
@@ -306,6 +305,8 @@ _TOP_LEVEL_COMMA: Final[re.Pattern[str]] = re.compile(r",(?![^{]*\})")
 _BRACES: Final[re.Pattern[str]] = re.compile(r"\{([^}]+)\}")
 
 __all__ = [
+    "env_names",
+    "env_sections",
     "fold_use_develop",
     "format_test_env",
 ]
