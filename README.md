@@ -65,6 +65,7 @@ options:
 
 ### General
 
+- The formatter accepts UTF-8 files with a byte order mark and removes the mark from the formatted file.
 - `boolean` fields are normalized to `true` or `false` (substitutions and factor-conditional values are kept as written)
 - all fields are stripped of white space on both end
 - values that contain a list are split one value per line (PR/merge friendly)

@@ -30,6 +30,8 @@ def color_diff(diff: Iterable[str]) -> Iterable[str]:
     for line in diff:
         if line.startswith("+"):
             yield GREEN + line + RESET
+        elif line.startswith("-\ufeff"):
+            yield rf"{RED}-\ufeff{line[2:]}{RESET}"
         elif line.startswith("-"):
             yield RED + line + RESET
         else:

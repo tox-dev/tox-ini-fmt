@@ -156,6 +156,12 @@ def test_main_names_file_outside_cwd(tmp_path: Path, capsys: pytest.CaptureFixtu
     assert f"--- {tox_ini}\n" in out.replace(RED, "").replace(RESET, "")
 
 
+def test_main_shows_removed_byte_order_mark(tox_ini: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    tox_ini.write_text("[tox]", encoding="utf-8-sig")
+    assert run([str(tox_ini)]) == 1
+    assert r"-\ufeff[tox]" in capsys.readouterr().out
+
+
 _NON_ASCII: Final[str] = (
     "[tox]\nrequires =\n    tox>=4.2\nenv_list =\n    py311\n\n[testenv]\ncommands =\n    pytest -k 丁\n"
 )
