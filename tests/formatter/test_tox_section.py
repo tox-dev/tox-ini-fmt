@@ -16,6 +16,15 @@ def test_no_tox_section(tox_ini: Path) -> None:
     assert format_tox_ini(tox_ini) == "[tox]\nrequires =\n    tox>=4.2\n"
 
 
+def test_format_tox_ini_with_utf8_bom(tox_ini: Path) -> None:
+    tox_ini.write_text("[tox]", encoding="utf-8-sig")
+    assert format_tox_ini(tox_ini) == dedent("""\
+        [tox]
+        requires =
+            tox>=4.2
+        """)
+
+
 def test_format_env_list_simple(tox_ini: Path) -> None:
     tox_ini.write_text("[tox]\nenv_list=py39,py38\n", encoding="utf-8")
     outcome = format_tox_ini(tox_ini)
