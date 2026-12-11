@@ -216,6 +216,22 @@ def test_min_version_tox_no_spec(tox_ini: Path) -> None:
     assert outcome == result
 
 
+@pytest.mark.parametrize("min_version", ["4", "4.0", "4.1", "4.2rc1"])
+def test_min_version_below_default(min_version: str) -> None:
+    source = f"""\
+    [tox]
+    minversion = {min_version}
+    """
+    outcome = format_tox_ini(dedent(source))
+    expected = """\
+    [tox]
+    requires =
+        tox>=4.2
+    """
+    assert outcome == dedent(expected)
+    assert format_tox_ini(outcome) == outcome
+
+
 def test_upgrade_conflict(tox_ini: Path) -> None:
     text = """
     [tox]

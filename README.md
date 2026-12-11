@@ -85,13 +85,16 @@ Applies the following section order:
 
 ### `tox` section
 
+The formatter moves `minversion` (or `min_version`) into `requires`. With `minversion = 4.0` alone, the first pass
+writes `tox>=4.2`.
+
 Order by:
 
+1. `requires`
 1. `envlist` - multi-line, start with `py` envs in decreasing python order, then same with `pypy`, then everything else
 1. `isolated_build` - `boolean` field
 1. `skipsdist` - `boolean` field
 1. `skip_missing_interpreters` - `boolean` field
-1. `minversion`
 
 ### `testenv` section
 
