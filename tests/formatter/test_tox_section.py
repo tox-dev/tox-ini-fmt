@@ -207,6 +207,15 @@ def test_min_version_tox_no_spec(tox_ini: Path) -> None:
     assert outcome == result
 
 
+@pytest.mark.parametrize("min_version", ["4", "4.0", "4.1"])
+def test_min_version_below_default(tox_ini: Path, min_version: str) -> None:
+    # the default 4.2 applies when minversion is missing, so a lower one must not be dropped and re-raised next run
+    tox_ini.write_text(f"[tox]\nminversion={min_version}\n", encoding="utf-8")
+    outcome = format_tox_ini(tox_ini)
+    assert outcome == "[tox]\nrequires =\n    tox>=4.2\n"
+    assert format_tox_ini(outcome) == outcome
+
+
 def test_upgrade_conflict(tox_ini: Path) -> None:
     text = """
     [tox]
