@@ -62,9 +62,10 @@ def format_tox_section(parser: ConfigParser, pin_toxenvs: list[str]) -> None:
 
 def _handle_min_version(tox: SectionProxy) -> None:
     min_version = next((tox.pop(i) for i in ("minversion", "min_version") if i in tox), None)
-    # the default applies whenever minversion is missing, so a lower one would be raised to it on the next run
-    if min_version is None or Version(min_version) < Version("4.2"):
-        min_version = "4.2"
+    # After minversion is removed, the next pass uses the default.
+    default = "4.2"
+    if min_version is None or Version(min_version) < Version(default):
+        min_version = default
     tox_requires = [
         Requirement(i)
         for i in collect_multi_line(

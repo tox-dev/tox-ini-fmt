@@ -1,1 +1,1 @@
-﻿A tox.ini with a minversion below 4.2 is now formatted in one pass instead of being changed again on the next run.
+Format `minversion = 4.0` as `tox>=4.2` on the first pass so running the formatter again leaves the file unchanged.
