@@ -16,6 +16,19 @@ def test_no_tox_section(tox_ini: Path) -> None:
     assert format_tox_ini(tox_ini) == "[tox]\nrequires =\n    tox>=4.2\n"
 
 
+@pytest.mark.parametrize("as_path", [pytest.param(True, id="path"), pytest.param(False, id="text")])
+def test_format_tox_ini_with_utf8_bom(tox_ini: Path, as_path: bool) -> None:
+    # tox reads a tox.ini as utf-8-sig, so a byte order mark must not stop the formatter
+    content = "\ufeff[tox]\nenv_list = py310\n"
+    if as_path:
+        tox_ini.write_text(content, encoding="utf-8")
+        source: str | Path = tox_ini
+    else:
+        source = content
+    outcome = format_tox_ini(source)
+    assert outcome == "[tox]\nrequires =\n    tox>=4.2\nenv_list =\n    py310\n"
+
+
 def test_format_env_list_simple(tox_ini: Path) -> None:
     tox_ini.write_text("[tox]\nenv_list=py39,py38\n", encoding="utf-8")
     outcome = format_tox_ini(tox_ini)
