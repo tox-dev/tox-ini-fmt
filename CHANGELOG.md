@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 <!-- towncrier release notes start -->
 
+<a name="release-1-11-0"></a>
+
+## 1.11.0 (2026-12-11)
+
+<a name="release-1-11-0-added"></a>
+
+### Added
+
+- Format `tox.ini` files saved with a UTF-8 byte order mark and show the removed mark as `\ufeff` in the diff
+  ([#443](https://github.com/tox-dev/tox-ini-fmt/pull/443)) by [@levox00](https://github.com/levox00) and
+  [@gaborbernat](https://github.com/gaborbernat).
+
+<a name="release-1-11-0-fixed"></a>
+
+### Fixed
+
+- Format `minversion = 4.0` as `tox>=4.2` on the first pass so running the formatter again leaves the file unchanged
+  ([#444](https://github.com/tox-dev/tox-ini-fmt/pull/444)) by [@levox00](https://github.com/levox00) and
+  [@gaborbernat](https://github.com/gaborbernat).
+
 <a name="release-1-10-6"></a>
 
 ## 1.10.6 (2026-12-10)
