@@ -4,6 +4,7 @@ from textwrap import dedent, indent
 from typing import TYPE_CHECKING
 
 import pytest
+from tox.run import setup_state
 
 from tox_ini_fmt.formatter import _environment, format_tox_ini  # ruff:ignore[import-private-name] # spied to bound the work
 
@@ -111,6 +112,29 @@ def test_format_test_env(tox_ini: Path) -> None:
 def test_extras(arg: str, output: str) -> None:
     result = format_tox_ini(f"[testenv]\nextras = {arg}\n")
     assert result == f"[tox]\nrequires =\n    tox>=4.2\n\n[testenv]\nextras ={indent(output, '    ')}\n"
+
+
+@pytest.mark.parametrize(
+    ("env", "expected"),
+    [
+        pytest.param("alldeps-macos", {"osx-platform", "posix-extra"}, id="joined"),
+        pytest.param("mssql-py311", {"mssql-pymssql", "posix-extra"}, id="braces"),
+        pytest.param("windows", set(), id="no-match"),
+    ],
+)
+def test_resolved_extras(tox_ini: Path, env: str, expected: set[str]) -> None:
+    source = dedent("""\
+        [testenv]
+        extras =
+            alldeps-macos: osx_platform
+            mssql-py{38,39,310,311,312,313}: mssql_pymssql
+            !windows: posix_extra
+    """)
+    args = ["c", "-c", str(tox_ini), "-e", env]
+    tox_ini.write_text(source, encoding="utf-8")
+    assert setup_state(args).envs[env].conf["extras"] == expected
+    tox_ini.write_text(format_tox_ini(source), encoding="utf-8")
+    assert setup_state(args).envs[env].conf["extras"] == expected
 
 
 @pytest.mark.parametrize(
