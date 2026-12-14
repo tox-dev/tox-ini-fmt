@@ -71,6 +71,31 @@ size = 67548
 sha256 = "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
 
 [[packages]]
+name = "cachetools"
+version = "8.0.4"
+marker = "\"dev\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
+requires-python = ">=3.11"
+index = "https://pypi.org/simple/"
+
+[packages.sdist]
+name = "cachetools-8.0.4.tar.gz"
+upload-time = 2026-11-29T21:22:47.518015+00:00
+url = "https://files.pythonhosted.org/packages/23/c0/8b8604ddbcc52916e4ee0753b921376d8f56eb7788ed08c0e204a1beda1a/cachetools-8.0.4.tar.gz"
+size = 54309
+
+[packages.sdist.hashes]
+sha256 = "ce520d6f857f34d792847328f1a55f567650c34f86be6a99ba720330f14b9abd"
+
+[[packages.wheels]]
+name = "cachetools-8.0.4-py3-none-any.whl"
+upload-time = 2026-11-29T21:22:46.083348+00:00
+url = "https://files.pythonhosted.org/packages/d8/ba/8185433edc823452ffd60e89ebdcb74c7b9279a7c897e4efff5f60dbc7cd/cachetools-8.0.4-py3-none-any.whl"
+size = 19664
+
+[packages.wheels.hashes]
+sha256 = "848260eb4bd6dd7da26989f087080d8f08a745b1d3a6e1a27f64f0efe11a9a26"
+
+[[packages]]
 name = "certifi"
 version = "2026.11.20"
 marker = "\"dev\" in dependency_groups or \"pkg-meta\" in dependency_groups"
@@ -247,6 +272,31 @@ size = 126163
 
 [packages.wheels.hashes]
 sha256 = "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"
+
+[[packages]]
+name = "colorama"
+version = "0.4.6"
+marker = "\"dev\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
+requires-python = "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*,!=3.6.*,>=2.7"
+index = "https://pypi.org/simple/"
+
+[packages.sdist]
+name = "colorama-0.4.6.tar.gz"
+upload-time = 2022-10-25T02:36:22.414799+00:00
+url = "https://files.pythonhosted.org/packages/d8/53/6f443c9a4a8358a93a6792e2acffb9d9d5cb0a5cfd8802644b7b1c9a02e4/colorama-0.4.6.tar.gz"
+size = 27697
+
+[packages.sdist.hashes]
+sha256 = "08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44"
+
+[[packages.wheels]]
+name = "colorama-0.4.6-py2.py3-none-any.whl"
+upload-time = 2022-10-25T02:36:20.889702+00:00
+url = "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl"
+size = 25335
+
+[packages.wheels.hashes]
+sha256 = "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
 
 [[packages]]
 name = "covdefaults"
@@ -447,7 +497,7 @@ sha256 = "93ebae3f7d1cd0ce5e49cdc8df2e83c54596fe2f1971767738efb78f43e4032b"
 [[packages]]
 name = "distlib"
 version = "0.4.4"
-marker = "\"dev\" in dependency_groups or \"lint\" in dependency_groups"
+marker = "\"dev\" in dependency_groups or \"lint\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
 index = "https://pypi.org/simple/"
 
 [packages.sdist]
@@ -496,7 +546,7 @@ sha256 = "08633ce67a7bf227823a363043f0b0e7b6d731e473276349f3a44f5cba39b0e4"
 [[packages]]
 name = "filelock"
 version = "4.3.2"
-marker = "\"dev\" in dependency_groups or \"lint\" in dependency_groups"
+marker = "\"dev\" in dependency_groups or \"lint\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
 requires-python = ">=3.11"
 index = "https://pypi.org/simple/"
 
@@ -1219,7 +1269,7 @@ sha256 = "a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189"
 [[packages]]
 name = "platformdirs"
 version = "4.14.9"
-marker = "\"dev\" in dependency_groups or \"lint\" in dependency_groups"
+marker = "\"dev\" in dependency_groups or \"lint\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
 requires-python = ">=3.11"
 index = "https://pypi.org/simple/"
 
@@ -1462,6 +1512,34 @@ size = 1250147
 sha256 = "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
 
 [[packages]]
+name = "pyproject-api"
+version = "1.12.6"
+marker = "\"dev\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
+requires-python = ">=3.11"
+dependencies = [
+    { name = "packaging" },
+]
+index = "https://pypi.org/simple/"
+
+[packages.sdist]
+name = "pyproject_api-1.12.6.tar.gz"
+upload-time = 2026-11-18T00:29:47.917893+00:00
+url = "https://files.pythonhosted.org/packages/32/e4/a51838ca1b9c6135dc86eda7188e9681a023ecbf684c92e5df59f69deb2f/pyproject_api-1.12.6.tar.gz"
+size = 73129
+
+[packages.sdist.hashes]
+sha256 = "422f037b711cebc650241102a83496aeee6eba088597ce84b58b473760740ad7"
+
+[[packages.wheels]]
+name = "pyproject_api-1.12.6-py3-none-any.whl"
+upload-time = 2026-11-18T00:29:46.638614+00:00
+url = "https://files.pythonhosted.org/packages/91/af/e9c90a275b4662847b07708b5d2d1551ec5ec26d3f58f915eba764735907/pyproject_api-1.12.6-py3-none-any.whl"
+size = 67450
+
+[packages.wheels.hashes]
+sha256 = "499d27d6ccc486c2f116b35322bbd4993f35f7b216a0b8fe718ac5ff2ce99d73"
+
+[[packages]]
 name = "pytest"
 version = "9.2.0"
 marker = "\"dev\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
@@ -1553,7 +1631,7 @@ sha256 = "1b82aa4b37137248bd687055e109723debeb07b489de1565297dc9589c5f2d6b"
 [[packages]]
 name = "python-discovery"
 version = "1.9.9"
-marker = "\"dev\" in dependency_groups or \"lint\" in dependency_groups"
+marker = "\"dev\" in dependency_groups or \"lint\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
 requires-python = ">=3.9"
 dependencies = [
     { name = "filelock" },
@@ -1896,6 +1974,31 @@ size = 33366
 sha256 = "82f34c3e3084fc2b57d397200637cc13f2338004052d2fee47baa5f0e902464e"
 
 [[packages]]
+name = "tomli-w"
+version = "1.2.0"
+marker = "\"dev\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
+requires-python = ">=3.9"
+index = "https://pypi.org/simple/"
+
+[packages.sdist]
+name = "tomli_w-1.2.0.tar.gz"
+upload-time = 2025-01-15T12:07:24.262974+00:00
+url = "https://files.pythonhosted.org/packages/19/75/241269d1da26b624c0d5e110e8149093c759b7a286138f4efd61a60e75fe/tomli_w-1.2.0.tar.gz"
+size = 7184
+
+[packages.sdist.hashes]
+sha256 = "2dd14fac5a47c27be9cd4c976af5a12d87fb1f0b4512f81d69cce3b35ae25021"
+
+[[packages.wheels]]
+name = "tomli_w-1.2.0-py3-none-any.whl"
+upload-time = 2025-01-15T12:07:22.074224+00:00
+url = "https://files.pythonhosted.org/packages/c7/18/c86eb8e0202e32dd3df50d43d7ff9854f8e0603945ff398974c1d91ac1ef/tomli_w-1.2.0-py3-none-any.whl"
+size = 6675
+
+[packages.wheels.hashes]
+sha256 = "188306098d013b691fcadc011abd66727d3c414c571bb01b1a174ba8c983cf90"
+
+[[packages]]
 name = "tomlkit"
 version = "0.15.3"
 marker = "\"build\" in dependency_groups"
@@ -1948,6 +2051,43 @@ size = 67030
 
 [packages.wheels.hashes]
 sha256 = "ae4d223e6aadaff98d29b7f09e58d9c9ccf4cd3b455a2d2e0486d432cd8bf660"
+
+[[packages]]
+name = "tox"
+version = "4.67.18"
+marker = "\"dev\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
+requires-python = ">=3.11"
+dependencies = [
+    { name = "cachetools" },
+    { name = "colorama" },
+    { name = "filelock" },
+    { name = "packaging" },
+    { name = "platformdirs" },
+    { name = "pluggy" },
+    { name = "pyproject-api" },
+    { name = "python-discovery" },
+    { name = "tomli-w" },
+    { name = "virtualenv" },
+]
+index = "https://pypi.org/simple/"
+
+[packages.sdist]
+name = "tox-4.67.18.tar.gz"
+upload-time = 2026-12-01T18:48:11.195717+00:00
+url = "https://files.pythonhosted.org/packages/13/75/3832f5b6684b93720182ea77322c064b662595e92c1622d23ee06f169651/tox-4.67.18.tar.gz"
+size = 518301
+
+[packages.sdist.hashes]
+sha256 = "9af60169ad702ea4c92167233da2c5d3f11828801f8e716508bb1fd83fd2e4c6"
+
+[[packages.wheels]]
+name = "tox-4.67.18-py3-none-any.whl"
+upload-time = 2026-12-01T18:48:09.236769+00:00
+url = "https://files.pythonhosted.org/packages/b2/6a/7c4adec14dc1ac699c35a56d716762142f5baaacaf493d640b13b2780a94/tox-4.67.18-py3-none-any.whl"
+size = 396421
+
+[packages.wheels.hashes]
+sha256 = "3ec62fb3cde765edab43bbe66778b343c571cc02e75100927325cf1634aa8c78"
 
 [[packages]]
 name = "trove-classifiers"
@@ -2168,7 +2308,7 @@ sha256 = "f8bebd1302ebc12e67ceb30fc7dd698ec969414b6fa43b30c3f14ac9b1e72c41"
 [[packages]]
 name = "virtualenv"
 version = "21.15.14"
-marker = "\"dev\" in dependency_groups or \"lint\" in dependency_groups"
+marker = "\"dev\" in dependency_groups or \"lint\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
 requires-python = ">=3.9"
 dependencies = [
     { name = "distlib" },
@@ -2300,6 +2440,6 @@ platforms = [
 
 [tool.nab.validation]
 version = 1
-all-inputs-sha256 = "66e7adafac7b7559dcbeab763e6bbb0a20d09f40979f44dc8ec3e5e31dc2af05"
-selection-inputs-sha256 = "35e3dc0d0fb0824326a09bfb0572c0fcf42ae0f3460b1f8aea36a5cfd836a377"
-contents-sha256 = "cb47818697802addf553ea3866220c65fdeaaefb4c71a4b3e074fd39971f1e67"
+all-inputs-sha256 = "7af93e3b07e1b75f936c688df0acb208f1a5a4e6ac82314b0ada2f38900da9e3"
+selection-inputs-sha256 = "8141c73d9b1b39ed0bff3041eefc6ecb295dfcba909296b5b98a8a341be16a59"
+contents-sha256 = "99bbcef051adbdc86eeacbcc196cb5f42a1e7f6fd102a8ea6a26adc85f54526a"
