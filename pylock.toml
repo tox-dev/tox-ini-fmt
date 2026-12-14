@@ -2465,6 +2465,6 @@ platforms = [
 
 [tool.nab.validation]
 version = 1
-all-inputs-sha256 = "e0824f00d092a0a204adc26d89eefa5fa56ef32a2e0397de2610916f78dbef50"
-selection-inputs-sha256 = "8400a59715c8ea5fd3b7a9b441ab719065521dc0072f53188a4225a25cb1c5f6"
+all-inputs-sha256 = "ff44fa994c7f5193101092f1ffe376d1ac4190c03fea6bc95e2441beaa3e8ef0"
+selection-inputs-sha256 = "0363455d552ffdd8a367962e922a5db63fafa133086f671cfa1d29f727b22d38"
 contents-sha256 = "b8880483a68535dec35180e3105d03dea9b5c13b822a0d017614460139585991"
