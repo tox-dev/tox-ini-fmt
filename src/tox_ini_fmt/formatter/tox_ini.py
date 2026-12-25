@@ -43,8 +43,23 @@ def format_tox_ini(tox_ini: str | Path, opts: ToxIniFmtNamespace | None = None) 
         if section_name == "testenv" or section_name.startswith("testenv:"):
             format_test_env(parser, section_name)
     order_sections(parser, opts.pin_toxenvs)
+    _restore_key_case(parser, content.removeprefix("\ufeff"))
 
     return _generate_tox_ini(parser)
+
+
+def _restore_key_case(parser: ConfigParser, content: str) -> None:
+    # the parser lowercases keys, but the readers of other sections may not: pytest looks up DJANGO_SETTINGS_MODULE as
+    # written. Without a default section, each section lists only the keys written in it.
+    written = ConfigParser(interpolation=None, default_section="")
+    written.optionxform = str  # ty: ignore[invalid-assignment]  # documented configparser hook
+    written.read_string(content)
+    parser.optionxform = str  # ty: ignore[invalid-assignment]  # documented configparser hook
+    for name in parser.sections():
+        if name in {"tox", "testenv"} or name.startswith("testenv:"):
+            continue
+        keys = {key.lower(): key for key in written[name]}
+        parser[name] = {keys.get(key, key): value for key, value in parser[name].items()}
 
 
 def _generate_tox_ini(parser: ConfigParser) -> str:
