@@ -37,6 +37,13 @@ def test_format_env_list_dot_version(tox_ini: Path) -> None:
     assert outcome == "[tox]\nrequires =\n    tox>=4.2\nenv_list =\n    3.13\n    3.9\n    3\n"
 
 
+def test_format_env_list_prefixed_dot_version(tox_ini: Path) -> None:
+    tox_ini.write_text("[tox]\nenv_list=py3.10,py3.12,py39,py3.11,py313,pypy3.10\n", encoding="utf-8")
+    outcome = format_tox_ini(tox_ini)
+    envs = "\n".join(f"    {env}" for env in ("py313", "py3.12", "py3.11", "py3.10", "py39", "pypy3.10"))
+    assert outcome == f"[tox]\nrequires =\n    tox>=4.2\nenv_list =\n{envs}\n"
+
+
 def test_format_env_list_start_newline(tox_ini: Path) -> None:
     ok = "[tox]\nrequires =\n    tox>=4.2\nenv_list =\n    py39\n    py38\n"
     tox_ini.write_text(ok, encoding="utf-8")

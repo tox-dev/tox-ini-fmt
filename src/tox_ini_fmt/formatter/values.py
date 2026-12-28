@@ -148,7 +148,11 @@ def _get_py_version(pin_toxenvs: list[str], env_list: str) -> tuple[int, ...]:
         if element in pin_toxenvs:
             return len(element) - pin_toxenvs.index(element), 0
         if match := _TOX_ENV_MATCHER.fullmatch(element):
-            got = cast("_ToxMatch", {k: (v if k == "name" else int(v or 0)) for k, v in match.groupdict().items()})
+            # a dotted version such as py3.11 sorts like py311
+            got = cast(
+                "_ToxMatch",
+                {k: (v if k == "name" else int((v or "0").replace(".", ""))) for k, v in match.groupdict().items()},
+            )
             main = {"py": 0, "pypy": -1}.get(got.get("name") or "", -2)
             version: list[int] = [got["major"], got["minor"]] if got["major"] else [got["version"]]
             return main, *version
@@ -159,7 +163,7 @@ _TOX_ENV_MATCHER: Final[re.Pattern[str]] = re.compile(
     r"""
         (?P<major>\d)(?:[.](?P<minor>\d+))?  # numeric version, such as 3 or 3.11
         |
-        (?P<name>[a-zA-Z]*)(?P<version>\d*)  # name with an optional version, such as py311
+        (?P<name>[a-zA-Z]*)(?P<version>\d*|\d[.]\d+)  # name with an optional version, such as py311 or py3.11
         """,
     re.VERBOSE,
 )
