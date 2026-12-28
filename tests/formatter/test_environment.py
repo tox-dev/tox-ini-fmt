@@ -879,6 +879,5 @@ def test_use_develop_reads_the_sections_once(mocker: MockerFixture, use_develop:
     ],
 )
 def test_commands_keep_whitespace_before_continuation(commands: str, expected: str) -> None:
-    source = f"[testenv]\ncommands =\n{indent(commands, '  ')}\n"
-    outcome = format_tox_ini(source)
+    outcome = format_tox_ini(f"[testenv]\ncommands =\n{indent(commands, '  ')}\n")
     assert outcome == f"[tox]\nrequires =\n    tox>=4.2\n\n[testenv]\ncommands =\n    {expected}\n"
