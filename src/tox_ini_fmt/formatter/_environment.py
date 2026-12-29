@@ -120,11 +120,18 @@ def _to_commands(value: str) -> str:
     for raw_val in value.splitlines():
         val = raw_val.strip()
         cur_ends_with_sep = val.endswith(cmd_sep)
+        space_before_sep = False
         if cur_ends_with_sep:
-            val = val[:-1].strip()
+            # tox joins a continued line by dropping the backslash and the newline, so whitespace
+            # written before the backslash is part of the command and must be kept
+            body = val[:-1]
+            space_before_sep = body != body.rstrip()
+            val = body.strip()
         if val and val != cmd_sep:
             line = f"{'  ' if ends_with_sep else ''}{val}"
-            result.append(f"{line} {cmd_sep}" if cur_ends_with_sep else line)
+            if cur_ends_with_sep:
+                line = f"{line} {cmd_sep}" if space_before_sep else f"{line}{cmd_sep}"
+            result.append(line)
             ends_with_sep = cur_ends_with_sep
     return fmt_list(result, [])
 

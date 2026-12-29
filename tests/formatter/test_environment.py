@@ -851,3 +851,33 @@ def test_use_develop_reads_the_sections_once(mocker: MockerFixture, use_develop:
     spy = mocker.spy(_environment, "_lookup_chains")
     format_tox_ini("".join(f"[testenv:e{at}]\nbase = e{at - 1}{use_develop}\n" for at in range(50)))
     assert spy.call_count == calls
+
+
+@pytest.mark.parametrize(
+    ("commands", "expected"),
+    [
+        pytest.param(
+            "echo foo\\\n  echo bar",
+            "echo foo\\\n      echo bar",
+            id="no-space-before-backslash",
+        ),
+        pytest.param(
+            "echo foo\\\\\n  echo bar",
+            "echo foo\\\\\n      echo bar",
+            id="escaped-backslash-no-space",
+        ),
+        pytest.param(
+            "echo foo \\\n  echo bar",
+            "echo foo \\\n      echo bar",
+            id="space-before-backslash-kept",
+        ),
+        pytest.param(
+            "echo foo\\\\\n  echo bar\\\n  echo baz",
+            "echo foo\\\\\n      echo bar\\\n      echo baz",
+            id="chained-continuations",
+        ),
+    ],
+)
+def test_commands_keep_whitespace_before_continuation(commands: str, expected: str) -> None:
+    outcome = format_tox_ini(f"[testenv]\ncommands =\n{indent(commands, '  ')}\n")
+    assert outcome == f"[tox]\nrequires =\n    tox>=4.2\n\n[testenv]\ncommands =\n    {expected}\n"
