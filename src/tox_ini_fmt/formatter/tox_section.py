@@ -84,12 +84,14 @@ def _handle_min_version(tox: SectionProxy) -> None:
 
 
 def _raise_tox_minimum(tox_req: Requirement, min_version: str) -> Requirement:
-    # Look at every lower bound, not just the first specifier, so tox>=3,<5 is raised like tox>=3.
+    # A direct reference cannot carry a version specifier, so a URL the user picked stays as written.
+    if tox_req.url:
+        return tox_req
     minimum = Version(min_version)
     lower = [spec for spec in tox_req.specifier if spec.operator in {">=", ">", "==", "~=", "==="}]
     if lower and all(Version(spec.version.removesuffix(".*")) >= minimum for spec in lower):
         return tox_req
-    # Keep extras, markers and the other specifiers that still allow the minimum, such as an upper bound.
+    # An upper bound below the new minimum would make the requirement unsatisfiable.
     kept = [str(spec) for spec in tox_req.specifier if spec not in lower and spec.contains(minimum, prereleases=True)]
     tox_req.specifier = SpecifierSet(",".join([*kept, f">={min_version}"]))
     return tox_req
