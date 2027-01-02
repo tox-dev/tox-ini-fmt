@@ -222,3 +222,32 @@ def test_pin(tox_ini: Path) -> None:
     """,
     ).lstrip()
     assert result == expected
+
+
+@pytest.mark.parametrize(
+    ("source", "kept"),
+    [
+        pytest.param(
+            "[pytest]\nDJANGO_SETTINGS_MODULE = settings\n",
+            "[pytest]\nDJANGO_SETTINGS_MODULE = settings\n",
+            id="pytest",
+        ),
+        pytest.param(
+            "[base]\nDeps = pytest\n[testenv]\ndeps = {[base]Deps}\n",
+            "[base]\nDeps = pytest\n",
+            id="referenced-section",
+        ),
+        pytest.param(
+            "[DEFAULT]\nName = a\n[other]\nName = b\n",
+            "[other]\nName = b\n",
+            id="overrides-default",
+        ),
+        pytest.param(
+            "[DEFAULT]\na = 1\n[pytest]\nName = b\n[DEFAULT]\nc = 2\n",
+            "[pytest]\nName = b\n",
+            id="repeated-default",
+        ),
+    ],
+)
+def test_other_sections_keep_key_case(source: str, kept: str) -> None:
+    assert kept in format_tox_ini(source)
