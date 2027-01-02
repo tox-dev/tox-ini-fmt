@@ -174,7 +174,7 @@ def test_resolved_extras(tox_ini: Path, env: str, expected: set[str]) -> None:
         ),
     ],
 )
-def test_format_test_env_ref(  # ruff:ignore[too-many-arguments] # fixtures and parametrized cases add arguments
+def test_format_test_env_ref(  # ruff:ignore[too-many-parameters] # fixtures and parametrized cases add arguments
     tox_ini: Path,
     key: str,
     before: str,
