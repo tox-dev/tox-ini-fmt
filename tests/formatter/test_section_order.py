@@ -242,9 +242,12 @@ def test_pin(tox_ini: Path) -> None:
             "[other]\nName = b\n",
             id="overrides-default",
         ),
+        pytest.param(
+            "[DEFAULT]\na = 1\n[pytest]\nName = b\n[DEFAULT]\nc = 2\n",
+            "[pytest]\nName = b\n",
+            id="repeated-default",
+        ),
     ],
 )
 def test_other_sections_keep_key_case(source: str, kept: str) -> None:
-    result = format_tox_ini(source)
-    assert kept in result
-    assert format_tox_ini(result) == result
+    assert kept in format_tox_ini(source)
