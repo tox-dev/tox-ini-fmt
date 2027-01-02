@@ -5,6 +5,7 @@ from __future__ import annotations
 __lazy_modules__ = [
     "functools",
     "packaging.requirements",
+    "packaging.specifiers",
     "packaging.version",
     f"{__spec__.parent}.requires",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
     f"{__spec__.parent}.values",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
@@ -14,6 +15,7 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 
 from .requires import requires
@@ -77,10 +79,22 @@ def _handle_min_version(tox: SectionProxy) -> None:
     if (at := next((index for index, entry in enumerate(tox_requires) if entry.name == "tox"), -1)) == -1:
         tox_requires.append(Requirement(f"tox>={min_version}"))
     else:
-        specifiers = list(tox_requires[at].specifier)
-        if len(specifiers) == 0 or Version(specifiers[0].version) < Version(min_version):
-            tox_requires[at] = Requirement(f"tox>={min_version}")
+        tox_requires[at] = _raise_tox_minimum(tox_requires[at], min_version)
     tox["requires"] = "\n".join(str(i) for i in tox_requires)
+
+
+def _raise_tox_minimum(tox_req: Requirement, min_version: str) -> Requirement:
+    # A direct reference cannot carry a version specifier, so a URL the user picked stays as written.
+    if tox_req.url:
+        return tox_req
+    minimum = Version(min_version)
+    lower = [spec for spec in tox_req.specifier if spec.operator in {">=", ">", "==", "~=", "==="}]
+    if lower and all(Version(spec.version.removesuffix(".*")) >= minimum for spec in lower):
+        return tox_req
+    # An upper bound below the new minimum would make the requirement unsatisfiable.
+    kept = [str(spec) for spec in tox_req.specifier if spec not in lower and spec.contains(minimum, prereleases=True)]
+    tox_req.specifier = SpecifierSet(",".join([*kept, f">={min_version}"]))
+    return tox_req
 
 
 __all__ = [

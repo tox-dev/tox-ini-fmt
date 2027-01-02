@@ -232,6 +232,25 @@ def test_min_version_below_default(min_version: str) -> None:
     assert format_tox_ini(outcome) == outcome
 
 
+@pytest.mark.parametrize(
+    ("requires", "expected"),
+    [
+        pytest.param("tox>=3,<5", "tox<5,>=4.2", id="upper-bound-listed-last"),
+        pytest.param("tox<5,>=3", "tox<5,>=4.2", id="upper-bound-listed-first"),
+        pytest.param("tox<5", "tox<5,>=4.2", id="upper-bound-only"),
+        pytest.param("tox>=4.5,<5", "tox<5,>=4.5", id="already-above-minimum"),
+        pytest.param("tox[testing]>=3", "tox[testing]>=4.2", id="extras"),
+        pytest.param('tox>=3; python_version>"3.8"', 'tox>=4.2; python_version > "3.8"', id="marker"),
+        pytest.param("tox<4", "tox>=4.2", id="upper-bound-below-minimum"),
+        pytest.param("tox @ https://example.com/tox.tar.gz", "tox @ https://example.com/tox.tar.gz", id="url"),
+    ],
+)
+def test_requires_tox_raised_to_minimum(requires: str, expected: str) -> None:
+    outcome = format_tox_ini(f"[tox]\nrequires = {requires}\n")
+    assert outcome == f"[tox]\nrequires =\n    {expected}\n"
+    assert format_tox_ini(outcome) == outcome
+
+
 def test_upgrade_conflict(tox_ini: Path) -> None:
     text = """
     [tox]
