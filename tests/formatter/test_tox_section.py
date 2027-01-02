@@ -145,6 +145,11 @@ def test_tox_fmt_boolean(tox_ini: Path, key: str, value: str, result: str) -> No
             ["py38", "jython36", "Jython27", "Jython", "jython"],
             id="jython-case",
         ),
+        pytest.param(
+            ["py3.10", "py3.12", "py39", "py3.11", "py313", "pypy3.10"],
+            ["py313", "py3.12", "py3.11", "py3.10", "py39", "pypy3.10"],
+            id="prefixed-dot-version",
+        ),
     ],
 )
 def test_order_env_list(arg: list[str], outcome: list[str]) -> None:
